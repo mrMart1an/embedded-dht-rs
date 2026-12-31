@@ -3,6 +3,8 @@
 
 #[cfg(feature = "fixed")]
 use fixed::types::I16F16;
+#[cfg(feature = "ufmt")]
+use ufmt::derive::uDebug;
 
 mod dht;
 
@@ -21,6 +23,8 @@ type Float = f32;
 type Float = I16F16;
 
 /// Represents a reading from the sensor.
+#[derive(Clone, Copy)]
+#[cfg_attr(feature = "ufmt", derive(uDebug))]
 pub struct SensorReading<T> {
     pub humidity: T,
     pub temperature: T,
@@ -29,6 +33,7 @@ pub struct SensorReading<T> {
 /// Possible errors when interacting with the sensor.
 #[derive(Debug)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
+#[cfg_attr(feature = "ufmt", derive(uDebug))]
 pub enum SensorError {
     ChecksumMismatch,
     Timeout,
