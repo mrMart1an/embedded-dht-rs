@@ -1,6 +1,9 @@
 #![doc = include_str!("../README.md")]
 #![no_std]
 
+#[cfg(feature = "fixed")]
+use fixed::types::I16F16;
+
 mod dht;
 
 #[cfg(feature = "dht11")]
@@ -9,8 +12,13 @@ pub mod dht11;
 #[cfg(feature = "dht20")]
 pub mod dht20;
 
-#[cfg(feature = "dht22")]
+//#[cfg(feature = "dht22")]
 pub mod dht22;
+
+#[cfg(not(feature = "fixed"))]
+type Float = f32;
+#[cfg(feature = "fixed")]
+type Float = I16F16;
 
 /// Represents a reading from the sensor.
 pub struct SensorReading<T> {

@@ -1,5 +1,7 @@
 use embedded_hal::{delay::DelayNs, i2c::I2c};
 
+#[cfg(feature = "fixed")]
+use crate::Float;
 use crate::{SensorError, SensorReading};
 
 pub struct Dht20<I: I2c, D: DelayNs> {
@@ -14,7 +16,7 @@ impl<I: I2c, D: DelayNs> Dht20<I, D> {
         Self { i2c, delay }
     }
 
-    pub fn read(&mut self) -> Result<SensorReading<f32>, SensorError> {
+    pub fn read(&mut self) -> Result<SensorReading<Float>, SensorError> {
         // Check status
         let mut status_response: [u8; 1] = [0; 1];
         let _ = self
@@ -56,13 +58,22 @@ impl<I: I2c, D: DelayNs> Dht20<I, D> {
         let mut raw_humidity = measurement_response[1] as u32;
         raw_humidity = (raw_humidity << 8) + measurement_response[2] as u32;
         raw_humidity = (raw_humidity << 4) + (measurement_response[3] >> 4) as u32;
+
+        #[cfg(not(feature = "fixed"))]
         let humidity_percentage = (raw_humidity as f32 / ((1 << 20) as f32)) * 100.0;
+        #[cfg(feature = "fixed")]
+        let humidity_percentage = (Float::from_num(raw_humidity) / (1 << 20)) * 1000;
 
         // Temperature 20 bits
         let mut raw_temperature = (measurement_response[3] & 0b1111) as u32;
         raw_temperature = (raw_temperature << 8) + measurement_response[4] as u32;
         raw_temperature = (raw_temperature << 8) + measurement_response[5] as u32;
+
+        #[cfg(not(feature = "fixed"))]
         let temperature_percentage = (raw_temperature as f32 / ((1 << 20) as f32)) * 200.0 - 50.0;
+        #[cfg(feature = "fixed")]
+        let temperature_percentage =
+            (Float::from_num(raw_temperature) / (1 << 20)) * 200 - Float::from_num(50);
 
         // Compare the calculated CRC with the received CRC
         let data = &measurement_response[..6];

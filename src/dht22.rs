@@ -3,7 +3,7 @@ use embedded_hal::{
     digital::{InputPin, OutputPin, PinState},
 };
 
-use crate::{dht::Dht, SensorError, SensorReading};
+use crate::{dht::Dht, Float, SensorError, SensorReading};
 
 pub struct Dht22<P: InputPin + OutputPin, D: DelayNs> {
     dht: Dht<P, D>,
@@ -16,7 +16,7 @@ impl<P: InputPin + OutputPin, D: DelayNs> Dht22<P, D> {
         }
     }
 
-    pub fn read(&mut self) -> Result<SensorReading<f32>, SensorError> {
+    pub fn read(&mut self) -> Result<SensorReading<Float>, SensorError> {
         // Start communication: pull pin low for 18ms, then release.
         let _ = self.dht.pin.set_low();
         self.dht.delay.delay_ms(18);
@@ -46,11 +46,19 @@ impl<P: InputPin + OutputPin, D: DelayNs> Dht22<P, D> {
         }
 
         let humidity_value = ((humidity_high as u16) << 8) | (humidity_low as u16);
+
+        #[cfg(not(feature = "fixed"))]
         let humidity_percentage = humidity_value as f32 / 10.0;
+        #[cfg(feature = "fixed")]
+        let humidity_percentage = Float::from_num(humidity_value) / 10;
 
         let temperature_high_clean = temperature_high & 0x7F; // 0x7F = 0111 1111
         let temperature_value = ((temperature_high_clean as u16) << 8) | (temperature_low as u16);
+
+        #[cfg(not(feature = "fixed"))]
         let mut temperature_percentage = temperature_value as f32 / 10.0;
+        #[cfg(feature = "fixed")]
+        let mut temperature_percentage = Float::from_num(temperature_value) / 10;
 
         if temperature_high & 0x80 != 0 {
             temperature_percentage = -temperature_percentage;

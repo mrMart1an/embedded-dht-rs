@@ -14,6 +14,7 @@ autoexamples = false
 [dependencies]
 defmt = { version = "1.0.1", optional = true }
 embedded-hal = "1.0.0"
+fixed = "=1.28"
 
 [dev-dependencies]
 embedded-hal-mock = "0.11.1"
@@ -22,8 +23,9 @@ embedded-hal-mock = "0.11.1"
 dht11 = []
 dht20 = []
 dht22 = []
+fixed = []
 defmt = ["dep:defmt"]
-default = []
+default = ["fixed", "dht22"]
 
 [lib]
 doctest = false
