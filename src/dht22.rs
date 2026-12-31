@@ -50,7 +50,7 @@ impl<P: InputPin + OutputPin, D: DelayNs> Dht22<P, D> {
         #[cfg(not(feature = "fixed"))]
         let humidity_percentage = humidity_value as f32 / 10.0;
         #[cfg(feature = "fixed")]
-        let humidity_percentage = Float::from_num(humidity_value) / 10;
+        let humidity_percentage = Float::from_num(humidity_value) * Float::from_num(10).recip();
 
         let temperature_high_clean = temperature_high & 0x7F; // 0x7F = 0111 1111
         let temperature_value = ((temperature_high_clean as u16) << 8) | (temperature_low as u16);
@@ -58,7 +58,7 @@ impl<P: InputPin + OutputPin, D: DelayNs> Dht22<P, D> {
         #[cfg(not(feature = "fixed"))]
         let mut temperature_percentage = temperature_value as f32 / 10.0;
         #[cfg(feature = "fixed")]
-        let mut temperature_percentage = Float::from_num(temperature_value) / 10;
+        let mut temperature_percentage = Float::from_num(temperature_value) * Float::from_num(10).recip();
 
         if temperature_high & 0x80 != 0 {
             temperature_percentage = -temperature_percentage;
